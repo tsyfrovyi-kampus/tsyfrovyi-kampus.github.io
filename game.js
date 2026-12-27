@@ -60,8 +60,8 @@ const summary=(n,first)=>{$('toast').hidden=true;fv=n;fsel=null;fan=!!first;open
 const qi=()=>{const i=S.t.findIndex((t,i)=>!t.done&&!Q[i].off);return i<0?9:i};
 // квест із позначкою off вилучено з гри: його місце в нумерації лишається, але гравець його не бачить
 const num=(i,q=Q)=>q.slice(0,i+1).filter(x=>!x.off).length,ALLQ=7;
-const KIT={esc,raw,hx,cp,pick,save:()=>save(),get S(){return S},get les(){return les},sync:()=>{save();W?.sync()},
- redraw:f=>{save();draw(f)},say:(m,o,f)=>tell(m,o,f),miss:(m,f,o={})=>{if(rp)return tell(m,0,f);const t=S.t[qi()],k=t.s,M=t.m=t.m||{};t.tries++;if(M[k])M[k].n++;else M[k]={n:1,...o};S.hot=true;tell(m,0,f)},take:id=>take(id),pass:m=>{SND.ok();if(rp){const{i,s}=rp.l[rp.k],t=sumOf(rp.n).t[i];(t.fix=t.fix||[]).push(s);S.w.ok=1;return tell(m,1,'[data-rn]')}S.w.ok=1;S.hot=false;S.w.msg=m;tell(m,1,'[data-nx]')}},EPI=[makeEp1(KIT),makeEp2(KIT),makeEp3(KIT),makeEp4(KIT),makeEp5(KIT),makeEp6(KIT),makeEp7(KIT)];
+const KIT={esc,raw,hx,cp,pick,save:()=>save(),get S(){return S},get les(){return les},get rp(){return!!rp},sync:()=>{save();W?.sync()},
+ redraw:f=>{save();draw(f)},say:(m,o,f)=>tell(m,o,f),miss:(m,f,o={})=>{if(rp)return tell(m,0,f);const t=S.t[qi()],k=t.s,M=t.m=t.m||{};t.tries++;const an=stepOf(qi())?.ans;if(an&&!o.r)o={...o,r:an};if(M[k]){M[k].n++;if(!M[k].a&&o.a)Object.assign(M[k],o)}else M[k]={n:1,...o};S.hot=true;tell(m,0,f)},take:id=>take(id),pass:m=>{SND.ok();if(rp){const{i,s}=rp.l[rp.k],t=sumOf(rp.n).t[i];(t.fix=t.fix||[]).push(s);S.w.ok=1;return tell(m,1,'[data-rn]')}S.w.ok=1;S.hot=false;S.w.msg=m;tell(m,1,'[data-nx]')}},EPI=[makeEp1(KIT),makeEp2(KIT),makeEp3(KIT),makeEp4(KIT),makeEp5(KIT),makeEp6(KIT),makeEp7(KIT)];
 let EP,Q,LES,ART;const setEp=()=>{EP=EPI[S.ep-1];({Q,LES}=EP);ART=Q.slice(0,8).map((q,i)=>({a:q.art,i})).filter(x=>!Q[x.i].off);const o=Q.findIndex(q=>q.off),t=S.t[o];if(t&&!t.done){if(t.seen||t.s){S.w={};S.need=-1;S.hot=false}Object.assign(t,{done:true,seen:true,s:Q[o].steps.length})}
  // фінал скоротився з трьох кроків до двох: старе збереження посеред нього веде до останнього запитання
  const f=S.t[8];if(f&&!f.done&&f.s){f.s=Math.min(f.s,Q[8].steps.length-1);if(S.w.m)S.w={}}};setEp();
@@ -161,7 +161,7 @@ if('nx'in d){const i=qi(),t=S.t[i],x=Q[i],was=loc();S.w={};msg='';t.s++;if(t.s>=
 if(d.l){const s=stepOf(qi());s.lab(d.l);return tell('',0,`[data-l="${d.l}"]`)}
 if(d.st){fsel=+d.st;return draw(`[data-st="${d.st}"]`)}
 if(d.fin)return summary(+d.fin);
-if(d.rp){const n=+d.rp,l=EPSUM.todo(EPI[n-1],sumOf(n).t).slice(0,3);if(!l.length)return;rp={n,l,k:0,keep:S.w};S.w={};return open('rp')}
+if(d.rp){const n=+d.rp,l=EPSUM.todo(EPI[n-1],sumOf(n).t).filter(x=>d.ri==null||x.i==d.ri).slice(0,3);if(!l.length)return;rp={n,l,k:0,keep:S.w};S.w={};return open('rp')}
 if('rn'in d){const n=rp.n;if(++rp.k<rp.l.length){S.w={};return open('rp')}return summary(n)}
 if(d.e){return(rp?rpStep():stepOf(qi())).on(d.e)}
 if('copy'in d){try{await navigator.clipboard.writeText(report(+d.copy||S.ep));tell('Звіт скопійовано.',1)}catch{const q=$('rep');if(q){q.closest('details').open=true;q.select();q.focus()}else tell('Браузер не дозволив копіювати. Спробуйте ще раз.')}}
